@@ -1,0 +1,367 @@
+{
+  "meta": {
+    "version": "2026-12-16",
+    "title": "Futbol Planı",
+    "help": "Bu dosyayı düzenleyebilirsin. Kurallar: her maddenin 'id' alanı benzersiz olmalı ve sonradan değiştirilmemeli (tikler, saatler ve notlar id'ye bağlı kaydedilir). Ayrıntılar README.md'de."
+  },
+
+  "thresholds": {
+    "sleepMin": 7,
+    "fatigueSari": 7,
+    "fatigueKirmizi": 8
+  },
+
+  "blocks": [
+    { "id": "her", "name": "Her gün" },
+    { "id": "sabah", "name": "Sabah" },
+    { "id": "gym", "name": "Gym" },
+    { "id": "aksam", "name": "Akşam" }
+  ],
+
+  "phases": [
+    {
+      "id": "faz0",
+      "name": "Faz 0",
+      "start": "2026-12-16",
+      "end": "2026-12-18",
+      "desc": "Final haftası: crossfit + mobilite",
+      "params": {},
+      "flags": [],
+      "week": {
+        "*": {
+          "sabah": [],
+          "gym": [
+            { "id": "f0-crossfit", "text": "Crossfit", "detail": "Final haftası", "type": "gym" }
+          ],
+          "aksam": []
+        }
+      }
+    },
+    {
+      "id": "faz1",
+      "name": "Faz 1",
+      "start": "2026-12-19",
+      "end": "2026-12-27",
+      "desc": "Top seansları 45 dk · sadece Cumartesi sprint · plyo 30-40 temas",
+      "params": { "top": "45", "plyo": "30-40" },
+      "flags": []
+    },
+    {
+      "id": "faz2",
+      "name": "Faz 2",
+      "start": "2026-12-28",
+      "end": "2027-01-09",
+      "desc": "Top 60-75 dk · Çarşamba kısa ivmelenme eklenir · plyo 50-80 temas",
+      "params": { "top": "60-75", "plyo": "50-80" },
+      "flags": ["ivme"]
+    },
+    {
+      "id": "faz3",
+      "name": "Faz 3",
+      "start": "2027-01-10",
+      "end": null,
+      "desc": "Deneme dönemi (Faz 2 planı devam eder)",
+      "params": { "top": "60-75", "plyo": "50-80" },
+      "flags": ["ivme"]
+    }
+  ],
+
+  "everyday": [
+    { "id": "ev-mobilite", "text": "Mobilite + APT düzeltme", "detail": "~15 dk", "type": "mobilite", "keep": true },
+    {
+      "id": "ev-tenis",
+      "text": "Tenis topu 10-15 dk",
+      "type": "tenis",
+      "byDay": {
+        "pzt": "Sol ayak",
+        "sal": "İlk dokunuş",
+        "car": "Juggling",
+        "per": "İmza çalım mini",
+        "cum": "Sol-sağ ritim",
+        "cmt": "Serbest",
+        "paz": "Serbest"
+      }
+    },
+    { "id": "ev-uyku", "text": "Ekran kapat 22:45 · yatak 23:00", "type": "uyku", "keep": true, "time": "22:45" },
+    { "id": "ev-journal", "text": "Toplu seans / maç sonrası journal", "detail": "Seans ya da maç olduysa", "type": "journal", "link": "journal", "when": { "notDays": ["paz"] } }
+  ],
+
+  "week": {
+    "pzt": {
+      "sabah": [
+        { "id": "pzt-kilo", "text": "Sabah aç kilo + bel", "type": "olcum", "link": "body" },
+        { "id": "pzt-top", "text": "Top – End product", "detail": "Cut-back, arka direk ortası, çizgiden sol ayakla orta, içe kat şut · 45-60 dk", "focus": "End product", "type": "top", "session": true, "saha": true, "when": { "week": "hasiz" } },
+        { "id": "pzt-tenis-only", "text": "Top seansı yok, sadece tenis topu", "detail": "Halı sahalı hafta", "type": "bilgi", "when": { "week": "hali" } }
+      ],
+      "gym": [
+        { "id": "pzt-t1", "text": "T1 (Crossfit V3 ya da M10)", "type": "gym", "variants": { "hali": { "detail": "Halı sahalı hafta: deadlift hafif" } } },
+        { "id": "pzt-ek", "text": "Adductor + overcoming ayak bileği izometriği", "type": "gymEk" }
+      ],
+      "aksam": []
+    },
+
+    "sal": {
+      "sabah": [
+        { "id": "sal-bio", "text": "Biyomekanik A", "detail": "Koşu mekaniği, kalça ekstansiyonu, shin angle", "type": "biyomekanik", "keep": true },
+        { "id": "sal-top", "text": "Top – Receiving / koşarak top alma / baskı kırma", "detail": "{top} dk", "focus": "Receiving", "type": "top", "session": true, "saha": true }
+      ],
+      "gym": [
+        { "id": "sal-core", "text": "Core", "type": "core" },
+        { "id": "sal-topar", "text": "Aktif toparlanma + APT + hip flexor", "type": "toparlanma", "keep": true }
+      ],
+      "aksam": [
+        { "id": "sal-izle", "text": "Game IQ maç izleme 1", "type": "izleme" }
+      ]
+    },
+
+    "car": {
+      "sabah": [
+        { "id": "car-isinma", "text": "Isınma", "type": "isinma", "when": { "week": "hasiz" } },
+        { "id": "car-plyo", "text": "Plyo A (ayak bileği / yanal)", "detail": "{plyo} temas", "type": "plyo", "when": { "week": "hasiz" } },
+        { "id": "car-ivme", "text": "Kısa ivmelenme 6-8 × 10-20 m", "type": "ivme", "saha": true, "when": { "week": "hasiz", "flag": "ivme" } },
+        { "id": "car-dinlenme", "text": "TAM DİNLENME", "detail": "Sadece mobilite; havuz / sauna serbest", "type": "dinlenme", "when": { "week": "hali" } }
+      ],
+      "gym": [
+        { "id": "car-core", "text": "Core (hafif)", "type": "core", "when": { "week": "hasiz" } },
+        { "id": "car-ek", "text": "Adductor + APT", "type": "gymEk", "when": { "week": "hasiz" } }
+      ],
+      "aksam": [
+        { "id": "car-video", "text": "Video notları (1 video)", "type": "izleme" }
+      ]
+    },
+
+    "per": {
+      "sabah": [
+        { "id": "per-kilo", "text": "Sabah aç kilo", "type": "olcum", "link": "body" },
+        { "id": "per-imza", "text": "İsteğe bağlı: İmza çalımlar 20 dk", "detail": "Yavaş, kusursuz", "type": "opsiyonel" }
+      ],
+      "gym": [
+        { "id": "per-t2", "text": "T2 (Crossfit V1 ya da M10)", "type": "gym" }
+      ],
+      "aksam": []
+    },
+
+    "cum": {
+      "sabah": [
+        { "id": "cum-bio", "text": "Biyomekanik B", "detail": "Şut geri salınımı, %80", "type": "biyomekanik", "keep": true },
+        { "id": "cum-top", "text": "Top – Bitiriş + sol ayak bloğu", "detail": "{top} dk", "focus": "Bitiriş + sol ayak", "type": "top", "session": true, "saha": true }
+      ],
+      "gym": [
+        { "id": "cum-core", "text": "Core", "type": "core" },
+        { "id": "cum-topar", "text": "Aktif toparlanma + APT + hip flexor", "type": "toparlanma", "keep": true }
+      ],
+      "aksam": [
+        { "id": "cum-izle", "text": "Game IQ maç izleme 2 / CMP kursu", "type": "izleme" }
+      ]
+    },
+
+    "cmt": {
+      "sabah": [
+        { "id": "cmt-isinma", "text": "Isınma", "type": "isinma" },
+        { "id": "cmt-pogo", "text": "Pogo", "type": "plyo" },
+        { "id": "cmt-plyo", "text": "Plyo B", "detail": "{plyo} temas", "type": "plyo", "variants": { "hali": { "text": "Plyo B (yarı hacim)", "detail": "Halı sahalı hafta: yarı hacim" } } },
+        { "id": "cmt-sprint", "text": "Sprint", "type": "sprint", "saha": true },
+        { "id": "cmt-imza", "text": "İmza çalımlar hızda", "type": "teknik", "saha": true },
+        { "id": "cmt-video", "text": "240 fps haftalık video", "type": "kayit" }
+      ],
+      "gym": [
+        { "id": "cmt-t3", "text": "T3 (Crossfit V2 ya da M10)", "type": "gym" },
+        { "id": "cmt-ek", "text": "Adductor + overcoming ayak bileği izometriği", "type": "gymEk" }
+      ],
+      "aksam": [
+        { "id": "cmt-kontrol", "text": "Haftalık kontrol + mental", "type": "kontrol", "time": "18:00" }
+      ]
+    },
+
+    "paz": {
+      "sabah": [
+        { "id": "paz-halisaha", "text": "Halı saha (taze ise)", "type": "halisaha", "when": { "week": "hali" } },
+        { "id": "paz-dinlenme", "text": "TAM DİNLENME", "type": "dinlenme", "when": { "week": "hasiz" } }
+      ],
+      "gym": [
+        { "id": "paz-topar", "text": "Toparlanma", "detail": "Havuz, sauna, cold plunge, foam roller", "type": "toparlanma" }
+      ],
+      "aksam": [
+        { "id": "paz-journal", "text": "Halı saha journal", "type": "journal", "link": "journal", "journalType": "Halı saha", "follows": "paz-halisaha", "when": { "week": "hali" } }
+      ]
+    }
+  },
+
+  "specialDates": [
+    {
+      "date": "2026-12-18",
+      "title": "Sadece mobilite + tenis topu",
+      "only": ["ev-mobilite", "ev-tenis", "ev-uyku"]
+    },
+    {
+      "date": "2026-12-19",
+      "title": "Ölçüm günü",
+      "desc": "Testler Plyo B yerine · sprint 4×20 m %80-85 · 240 fps başlangıç videoları",
+      "patch": {
+        "cmt-plyo": { "text": "Testler (Plyo B yerine)", "detail": "Sonuçları Testler ekranına gir", "type": "olcum", "link": "tests", "variants": null },
+        "cmt-sprint": { "text": "Sprint 4 × 20 m", "detail": "%80-85" },
+        "cmt-video": { "text": "240 fps başlangıç videoları" }
+      }
+    },
+    {
+      "date": "2026-12-30",
+      "title": "Kulüp görüşmesi",
+      "add": {
+        "aksam": [
+          { "id": "kulup-gorusme", "text": "Kulüp görüşmesi", "detail": "Notunu bu maddeye ekle", "type": "bilgi" }
+        ]
+      }
+    },
+    {
+      "date": "2026-12-31",
+      "title": "Yılbaşı gecesi"
+    },
+    {
+      "date": "2027-01-01",
+      "title": "Yılbaşı (otomatik SARI)",
+      "minMode": "sari"
+    }
+  ],
+
+  "sessionTemplate": {
+    "blocks": [
+      {
+        "id": "temel",
+        "name": "Temel blok",
+        "duration": "15-20 dk",
+        "minutes": 20,
+        "items": ["Top sektirme", "Duvar pası (sol ağırlıklı)", "Freestyle dribbling", "5 hedefli şut"]
+      },
+      {
+        "id": "odak",
+        "name": "Odak blok",
+        "duration": "30-35 dk",
+        "minutes": 35,
+        "items": ["Trajectory work", "Blok → karma → baskı"],
+        "showFocus": true
+      },
+      {
+        "id": "senaryo",
+        "name": "Senaryo zinciri",
+        "duration": "10-15 dk",
+        "minutes": 15,
+        "items": []
+      },
+      {
+        "id": "doksan",
+        "name": "Doksan serisi",
+        "duration": "5 şut",
+        "minutes": 5,
+        "items": ["5 şut, her biri hedefli"]
+      }
+    ],
+    "reminders": [
+      "Tek seans = tek hedef",
+      "Her top alışta önce omuz üstü bak (scan)",
+      "Hedefsiz şut yok",
+      "Her 3 tekrardan 1'i sol ayakla"
+    ]
+  },
+
+  "modes": {
+    "normal": {
+      "name": "NORMAL",
+      "summary": "Plan olduğu gibi."
+    },
+    "sari": {
+      "name": "SARI",
+      "trigger": "Bir gece uyku < 7 saat, yorgunluk 7 ya da ağrı",
+      "summary": "İsteğe bağlı işler ve akşam izleme/video çıkar (erken yat) · plyo yarıya · top seansı 30-40 dk (temel blok + odak bloğun ilk kısmı) · sprint günüyse sprint yarıya. Gym, core, biyomekanik normal.",
+      "byType": {
+        "opsiyonel": { "action": "cut", "note": "SARI: isteğe bağlı iş çıkar" },
+        "izleme": { "action": "cut", "note": "SARI: izleme yok, erken yat" },
+        "plyo": { "action": "change", "note": "SARI: yarı hacim" },
+        "sprint": { "action": "change", "note": "SARI: sprint yarıya" },
+        "ivme": { "action": "change", "note": "SARI: yarıya" },
+        "top": {
+          "action": "change",
+          "note": "SARI: 30-40 dk, temel blok + odak bloğun ilk kısmı",
+          "cutBlocks": ["senaryo", "doksan"],
+          "partialBlocks": { "odak": "Sadece ilk kısım" }
+        }
+      }
+    },
+    "kirmizi": {
+      "name": "KIRMIZI",
+      "trigger": "2 gün üst üste SARI, yorgunluk ≥ 8 ya da hamstring/adductor sıkışması",
+      "summary": "Plyo ve sprint yok · top seansı yerine tenis topu + topsuz biyomekanik · o haftanın halı sahası yok · core günü → mobilite + hafif core · T günü hafif (hocaya söyle).",
+      "byType": {
+        "opsiyonel": { "action": "cut", "note": "KIRMIZI: isteğe bağlı iş çıkar" },
+        "izleme": { "action": "cut", "note": "KIRMIZI: izleme yok, erken yat" },
+        "plyo": { "action": "cut", "note": "KIRMIZI: plyo yok" },
+        "sprint": { "action": "cut", "note": "KIRMIZI: sprint yok" },
+        "ivme": { "action": "cut", "note": "KIRMIZI: ivmelenme yok" },
+        "teknik": { "action": "cut", "note": "KIRMIZI: hızda çalım yok" },
+        "top": { "action": "replace", "text": "Tenis topu + topsuz biyomekanik", "note": "KIRMIZI: top seansı yerine" },
+        "halisaha": { "action": "cut", "note": "KIRMIZI: bu hafta halı saha yok" },
+        "core": { "action": "replace", "text": "Mobilite + hafif core", "note": "KIRMIZI: core günü hafif" },
+        "gym": { "action": "change", "note": "KIRMIZI: hafif, hocaya söyle" }
+      },
+      "weekCut": {
+        "halisaha": { "action": "cut", "note": "Bu hafta KIRMIZI gün oldu → halı saha yok" }
+      }
+    },
+    "neverCut": ["Mobilite / APT", "Uyku saati", "Biyomekaniğin topsuz %80 kısmı"],
+    "painWarning": "Sakatlık koçuna yaz"
+  },
+
+  "weather": {
+    "name": "Kötü hava",
+    "desc": "Buz / kar örtüsü / fırtına",
+    "note": "Kötü hava → ev alternatifi",
+    "alt": { "id": "ev-alt", "text": "Ev alternatifi: tenis topu + topsuz biyomekanik", "type": "ev" }
+  },
+
+  "rules": [
+    "Tek seans = tek hedef",
+    "Her top alışta önce omuz üstü bak (scan)",
+    "Hedefsiz şut yok",
+    "%80 kuralı: yeni mekanik önce %70-80 güçte, niyet ≠ güç",
+    "Her çalımdan önce tempo değişikliği",
+    "Çıkış adımı: diz bükük, kaval kemiği gidilecek yöne, false step yok",
+    "Her 3 tekrardan 1'i sol ayakla",
+    "Tek seferde tek düzeltme",
+    "48 saat sonra kalıcılık testi",
+    "Sprint deadlift'ten 24 saat sonra",
+    "Önce sprint/plyo, sonra gym",
+    "Plyo < 250 temas/hafta",
+    "Cold plunge kuvvet antrenmanından hemen sonra yok",
+    "Soğuk / hafif yağmur → oyna; buz / kar / fırtına → ev ya da D sahası"
+  ],
+
+  "tests": [
+    { "id": "sol_duvar", "name": "Sol ayak duvar pası", "hint": "20'de temiz", "max": 20, "step": 1 },
+    { "id": "ilk_dokunus", "name": "İlk dokunuş", "hint": "10'da istenen yöne", "max": 10, "step": 1 },
+    { "id": "doksan", "name": "Doksan serisi (sağ)", "hint": "10'da hedef", "max": 10, "step": 1 },
+    { "id": "sol_bitiris", "name": "Sol ayak yakın bitiriş", "hint": "10'da", "max": 10, "step": 1 },
+    { "id": "cutback", "name": "Cut-back", "hint": "10'da hedef bölge", "max": 10, "step": 1 },
+    { "id": "sol_orta", "name": "Sol ayak orta", "hint": "10'da hedef bölge", "max": 10, "step": 1 },
+    { "id": "pogo_rsr", "name": "Pogo RSR", "hint": "Uçuş / temas oranı", "step": 0.01 },
+    { "id": "broad", "name": "Broad jump", "unit": "m", "step": 0.01 },
+    {
+      "id": "triple",
+      "name": "Tek bacak üçlü sekme",
+      "unit": "m",
+      "step": 0.01,
+      "fields": [
+        { "id": "sag", "label": "Sağ" },
+        { "id": "sol", "label": "Sol" }
+      ]
+    }
+  ],
+
+  "body": [
+    { "id": "kilo", "name": "Kilo", "unit": "kg", "step": 0.1 },
+    { "id": "bel", "name": "Bel", "unit": "cm", "step": 0.5 }
+  ],
+
+  "journal": {
+    "types": ["Top seansı", "Halı saha", "Maç", "Toplu antrenman", "Diğer"],
+    "surfaces": ["Çim", "Sentetik", "Halı saha", "Kapalı salon", "Diğer"]
+  }
+}
