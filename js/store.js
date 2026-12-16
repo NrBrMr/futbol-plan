@@ -12,7 +12,7 @@ function empty() {
     journal: [],   // { id, date, ... }
     tests: [],     // { id, date, values: { testId | testId.alanId: sayı } }
     body: [],      // { id, date, values: { kilo, bel } }
-    settings: { defaultHali: false, view: 'blocks' },
+    settings: { defaultHali: false, view: 'time', accent: 'altin' },
   };
 }
 

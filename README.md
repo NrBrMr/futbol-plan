@@ -14,11 +14,14 @@ Sunucu yok, hesap yok: bütün kişisel veriler telefonun tarayıcı depolaması
 
 | Sekme | Ne var |
 |---|---|
-| Bugün | Faz ve gün otomatik. Günlük kontrol (uyku, yorgunluk, ağrı) → NORMAL / SARI / KIRMIZI. Kötü hava anahtarı. Maddeleri tikle, saat ata, not ekle. Top seansına dokununca seans detayı açılır. |
-| Hafta | 7 günlük görünüm, "Halı sahalı hafta" anahtarı (her hafta ayrı). Bir güne dokununca o günün Bugün ekranı açılır. |
-| Journal | Seans / maç sonrası şablon. "Bir sonraki seansın tek hedefi" seans detayında görünür. |
-| Testler | Haftalık testler ve kilo / bel. Her biri için grafik (grafiğe dokununca o tarihin değeri). |
-| Plan | Fazlar, kesme kuralları, kurallar, seans şablonu, haftalık plan, özel tarihler (salt okunur). ⚙ ile Ayarlar. |
+| Bugün | Üstte günün sözü (dokun: sonraki söz). İlerleme halkası, faz, mod ve "sıradaki" iş. Günlük kontrol (uyku, yorgunluk, ağrı) → NORMAL / SARI / KIRMIZI. Kötü hava anahtarı. Program **Zaman** (saat akışı + "şimdi" çizgisi) ya da **Bloklar** görünümünde. Maddeyi tikle; "Saat"e dokununca döner saat seçici açılır (hızlı saatler, not, ilgili kısayollar). |
+| Seans | Top seansı akışı: tek hedef kartı, kaydırmalı blok kartları (her blokta sayaç), hatırlatmalar. |
+| Hafta | 7 günlük şerit (her gün için ilerleme halkası ve mod noktası), seçili günün özeti, "Halı sahalı hafta" anahtarı (her hafta ayrı). |
+| Plan | Faz çizgisi (kalan gün), haftalık şablon (gün + hafta tipi seç), kesme kuralları, seans şablonu, kurallar, özel tarihler. ⚙ ile Ayarlar. |
+| İstatistik | **Genel:** disiplin serisi (planın ≥ %80'i yapılan ardışık günler), haftalık / 30 günlük tamamlama, son 14 gün grafiği, mod dağılımı, uyku / yorgunluk ortalaması. **Testler / Kilo-bel:** her test için kart ve küçük grafik; karta dokununca büyük grafik, istatistikler (son, değişim, ortalama, en yüksek / düşük) ve geçmiş. |
+| Journal | Seans / maç sonrası şablon. "Bir sonraki seansın tek hedefi" seans ekranında görünür. |
+
+Ayarlar: vurgu rengi (Altın / Saha / Buz), varsayılan hafta tipi, yedek al / yükle, verileri sil.
 
 ## Planı düzenleme (`data/plan.json`)
 
@@ -66,3 +69,5 @@ Statik HTML + CSS + vanilla JS (ES modülleri), build adımı yok. `sw.js` önce
 Kodda değişiklik yaptığında `sw.js` içindeki `VERSION` ve `js/meta.js` içindeki `APP_VERSION` değerlerini artır.
 
 Yerelde çalıştırmak için: `python -m http.server 8080` → http://localhost:8080
+
+Günün sözleri `data/quotes.json` dosyasında (`text`, `author`); istediğin gibi ekle / çıkar.

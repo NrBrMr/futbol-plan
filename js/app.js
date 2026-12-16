@@ -1,12 +1,13 @@
 import { h, setRefresher } from './ui.js';
 import * as E from './engine.js';
-import { setPlanSource } from './meta.js';
+import * as S from './store.js';
+import { setPlanSource, setQuotes } from './meta.js';
 import { renderToday } from './views/today.js';
 import { renderWeek } from './views/week.js';
 import { renderSession } from './views/session.js';
-import { renderRules } from './views/rules.js';
+import { renderPlan } from './views/plan.js';
 import { renderJournalList, renderJournalForm } from './views/journal.js';
-import { renderTests, renderTestForm } from './views/tests.js';
+import { renderStats, renderTestDetail, renderEntryForm } from './views/stats.js';
 import { renderSettings } from './views/settings.js';
 
 const LASTGOOD = 'futbol-plan-son-gecerli-plan';
@@ -17,15 +18,18 @@ const routes = [
   [new RegExp(`^bugun(?:/${DATE})?$`), (el, m) => renderToday(el, { date: m[1] })],
   [new RegExp(`^hafta(?:/${DATE})?$`), (el, m) => renderWeek(el, { date: m[1] })],
   [new RegExp(`^seans/${DATE}/(.+)$`), (el, m) => renderSession(el, { date: m[1], id: m[2] })],
-  [/^plan$/, (el) => renderRules(el)],
+  [/^plan$/, (el) => renderPlan(el)],
   [/^ayarlar$/, (el) => renderSettings(el)],
   [/^journal$/, (el) => renderJournalList(el)],
   [/^journal\/(.+)$/, (el, m, q) => renderJournalForm(el, { id: m[1], query: q })],
-  [/^testler(\/vucut)?$/, (el, m) => renderTests(el, { kind: m[1] ? 'body' : 'tests' })],
-  [/^testler(\/vucut)?\/(?:kayit\/)?(.+)$/, (el, m, q) => renderTestForm(el, { kind: m[1] ? 'body' : 'tests', id: m[2], query: q })],
+  [/^istatistik(?:\/(genel|testler|vucut))?$/, (el, m) => renderStats(el, { tab: m[1] || 'genel' })],
+  [/^istatistik\/test\/(.+)$/, (el, m) => renderTestDetail(el, { id: m[1] })],
+  [/^istatistik\/kayit\/(tests|body)\/(.+)$/, (el, m, q) => renderEntryForm(el, { kind: m[1], id: m[2], query: q })],
+  // eski adresler
+  [/^testler(\/vucut)?$/, (el, m) => renderStats(el, { tab: m[1] ? 'vucut' : 'testler' })],
 ];
 
-const TAB_OF = { bugun: 'bugun', seans: 'bugun', hafta: 'hafta', journal: 'journal', testler: 'testler', plan: 'plan', ayarlar: 'plan' };
+const TAB_OF = { bugun: 0, seans: 0, hafta: 1, plan: 2, ayarlar: 2, istatistik: 3, testler: 3, journal: 4 };
 
 let cleanup = null;
 let lastPath = null;
@@ -39,14 +43,19 @@ function parseHash() {
 
 function render() {
   const { path, query } = parseHash();
+  const nav = path !== lastPath;
   if (cleanup) {
     try {
       cleanup();
     } catch {}
     cleanup = null;
   }
+
+  // FLIP: aynı sayfada yeniden çizimde öğeleri eski yerlerinden yenilerine kaydır
+  const before = new Map();
+  if (!nav) view.querySelectorAll('[data-flip]').forEach((el) => before.set(el.dataset.flip, el.getBoundingClientRect()));
+
   const frag = document.createElement('div');
-  // Görünümler koşullu parçalar için null/false verebilir; onları atla.
   frag.append = (...kids) => Element.prototype.append.call(frag, ...kids.flat(Infinity).filter((k) => k !== null && k !== undefined && k !== false));
   let matched = false;
   try {
@@ -61,13 +70,33 @@ function render() {
     if (!matched) renderToday(frag, {});
   } catch (e) {
     console.error(e);
-    frag.replaceChildren(h('section', { class: 'card error' }, h('b', null, 'Bir hata oluştu'), h('pre', null, String(e && e.stack ? e.stack : e))));
+    frag.replaceChildren(h('section', { class: 'glass error-card' }, h('b', null, 'Bir hata oluştu'), h('pre', null, String(e && e.stack ? e.stack : e))));
   }
+
+  [...frag.children].forEach((c, i) => c.style.setProperty('--i', i));
+  view.classList.toggle('enter', nav);
   view.replaceChildren(...frag.childNodes);
-  if (path !== lastPath) window.scrollTo(0, 0);
+  if (nav) {
+    window.scrollTo(0, 0);
+    // giriş animasyonu bitince sınıfı kaldır, sonraki çizimler sakin olsun
+    clearTimeout(render._t);
+    render._t = setTimeout(() => view.classList.remove('enter'), 1400);
+  } else if (before.size && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    view.querySelectorAll('[data-flip]').forEach((el) => {
+      const a = before.get(el.dataset.flip);
+      if (!a) return;
+      const b = el.getBoundingClientRect();
+      const dy = a.top - b.top;
+      if (Math.abs(dy) < 2) return;
+      el.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 650, easing: 'cubic-bezier(0.16, 1, 0.3, 1)' });
+    });
+  }
   lastPath = path;
-  const tab = TAB_OF[path.split('/')[0]] || 'bugun';
-  document.querySelectorAll('.tabbar a').forEach((a) => a.classList.toggle('on', a.dataset.tab === tab));
+
+  const tab = TAB_OF[path.split('/')[0]] ?? 0;
+  document.querySelectorAll('.tabbar a').forEach((a, i) => a.classList.toggle('on', i === tab));
+  const ind = document.querySelector('.tab-ind');
+  if (ind) ind.style.transform = `translateX(${tab * 100}%)`;
 }
 
 function validate(plan) {
@@ -110,16 +139,29 @@ async function loadPlan() {
   }
 }
 
-async function start() {
+async function loadQuotes() {
   try {
-    const { plan, warning } = await loadPlan();
+    const res = await fetch('data/quotes.json', { cache: 'no-cache' });
+    if (res.ok) setQuotes(await res.json());
+  } catch {}
+}
+
+export function applyAccent() {
+  const a = S.get().settings.accent || 'altin';
+  document.documentElement.dataset.accent = a;
+}
+
+async function start() {
+  applyAccent();
+  try {
+    const [{ plan, warning }] = await Promise.all([loadPlan(), loadQuotes()]);
     E.setPlan(plan);
     if (warning) {
-      const b = h('div', { class: 'banner-warn', role: 'alert' }, warning, h('button', { type: 'button', class: 'link-btn', onclick: () => b.remove() }, 'Kapat'));
+      const b = h('div', { class: 'banner-warn', role: 'alert' }, warning, h('button', { type: 'button', class: 'link', onclick: () => b.remove() }, 'Kapat'));
       document.body.prepend(b);
     }
   } catch (e) {
-    view.replaceChildren(h('section', { class: 'card error' }, h('b', null, 'Plan yüklenemedi'), h('p', null, e.message), h('p', { class: 'muted small' }, 'data/plan.json dosyasını kontrol et. İnternet yoksa uygulamayı bir kez çevrimiçi açman gerekir.')));
+    view.replaceChildren(h('section', { class: 'glass error-card' }, h('b', null, 'Plan yüklenemedi'), h('p', null, e.message), h('p', { class: 'muted small' }, 'data/plan.json dosyasını kontrol et. İnternet yoksa uygulamayı bir kez çevrimiçi açman gerekir.')));
     return;
   }
   setRefresher(render);
@@ -128,6 +170,7 @@ async function start() {
   document.addEventListener('visibilitychange', () => {
     if (document.visibilityState === 'visible' && new Date().toDateString() !== lastDay) {
       lastDay = new Date().toDateString();
+      lastPath = null;
       render();
     }
   });

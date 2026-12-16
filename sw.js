@@ -2,7 +2,7 @@
 // Böylece plan.json değişiklikleri hemen gelir, internet yokken de uygulama açılır.
 // Kod değişince VERSION'ı artır (js/meta.js içindeki APP_VERSION ile aynı).
 
-const VERSION = '1.0.0';
+const VERSION = '2.0.0';
 const CACHE = 'futbol-plan-' + VERSION;
 const ASSETS = [
   './',
@@ -10,6 +10,7 @@ const ASSETS = [
   'manifest.webmanifest',
   'css/app.css',
   'data/plan.json',
+  'data/quotes.json',
   'js/app.js',
   'js/meta.js',
   'js/ui.js',
@@ -20,9 +21,9 @@ const ASSETS = [
   'js/views/today.js',
   'js/views/week.js',
   'js/views/session.js',
-  'js/views/rules.js',
+  'js/views/plan.js',
+  'js/views/stats.js',
   'js/views/journal.js',
-  'js/views/tests.js',
   'js/views/settings.js',
   'icons/icon-180.png',
   'icons/icon-192.png',
@@ -50,7 +51,9 @@ self.addEventListener('activate', (event) => {
 
 async function networkFirst(req) {
   const cache = await caches.open(CACHE);
-  const net = fetch(req).then((res) => {
+  // HTTP önbelleğini her seferinde doğrula: eski ve yeni modüller karışmasın
+  const fresh = req.mode === 'navigate' ? fetch(req.url, { cache: 'no-cache', credentials: 'same-origin' }) : fetch(new Request(req, { cache: 'no-cache' }));
+  const net = fresh.then((res) => {
     if (res && res.ok && res.type === 'basic') cache.put(req, res.clone());
     return res;
   });

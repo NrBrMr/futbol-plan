@@ -221,6 +221,53 @@ export function resolveDay(date) {
   return result;
 }
 
+/** Bir gün için ham şablon (kullanıcı verisi ve mod olmadan): Ana plan ekranı için. */
+export function templateDay(dayKey, weekType, phase) {
+  const params = { ...(phase?.params || {}) };
+  const ctx = { weekType, flags: phase?.flags || [], dayKey, phaseId: phase?.id };
+  const src = phase?.week ? phase.week[dayKey] || phase.week['*'] : plan.week[dayKey];
+  return ['sabah', 'gym', 'aksam'].map((b) => ({
+    id: b,
+    name: plan.blocks.find((x) => x.id === b)?.name || b,
+    items: (src?.[b] || [])
+      .map((raw) => (raw.variants && raw.variants[weekType] ? { ...raw, ...raw.variants[weekType] } : { ...raw }))
+      .filter((it) => passesWhen(it.when, ctx))
+      .map((it) => ({ ...it, text: fill(it.text, params), detail: fill(it.detail, params) })),
+  }));
+}
+
+/** Günün tamamlanma oranı (kesilenler hariç). Plan dışı günde null. */
+export function completion(date) {
+  const day = resolveDay(date);
+  if (!day.phase) return null;
+  const p = progress(day);
+  return p.total ? p.done / p.total : null;
+}
+
+/** Bugünden geriye: tamamlama ≥ eşik olan ardışık gün sayısı (bugün henüz bitmediyse dünden sayar). */
+export function streak(today, threshold = 0.8) {
+  let d = today;
+  const c0 = completion(d);
+  if (c0 === null || c0 < threshold) d = addDaysLocal(d, -1);
+  let n = 0;
+  for (let i = 0; i < 400; i++) {
+    const c = completion(d);
+    if (c === null || c < threshold) break;
+    n++;
+    d = addDaysLocal(d, -1);
+  }
+  return n;
+}
+const addDaysLocal = (d, n) => D.addDays(d, n);
+
+/** Şu andan sonraki ilk yapılmamış, saati olan madde. */
+export function nextUp(day) {
+  const now = new Date();
+  const hm = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
+  const open = day.items.filter((i) => !i.done && i.status !== 'cut');
+  return open.filter((i) => i.time && i.time >= hm).sort((a, b) => a.time.localeCompare(b.time))[0] || open.find((i) => !i.time) || null;
+}
+
 export function sortByTime(items) {
   const timed = items.filter((i) => i.time).sort((a, b) => a.time.localeCompare(b.time));
   const untimed = items.filter((i) => !i.time);

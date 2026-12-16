@@ -1,12 +1,19 @@
-import { h, icon, toggle, refresh, topbar, backBtn, toast } from '../ui.js';
+import { h, icon, toggle, refresh, pagebar, toast } from '../ui.js';
 import * as D from '../dates.js';
 import * as S from '../store.js';
 import * as E from '../engine.js';
 import { APP_VERSION, planSource } from '../meta.js';
 
+const ACCENTS = [
+  { id: 'altin', name: 'Altın', color: '#d6b46a' },
+  { id: 'saha', name: 'Saha', color: '#8fd694' },
+  { id: 'buz', name: 'Buz', color: '#b5cdf5' },
+];
+
 export function renderSettings(root) {
   const st = S.get();
   const plan = E.getPlan();
+  const cur = st.settings.accent || 'altin';
 
   const fileInput = h('input', {
     type: 'file',
@@ -20,28 +27,47 @@ export function renderSettings(root) {
     },
   });
   const paste = h('textarea', { rows: '3', placeholder: 'Yedek JSON metnini buraya yapıştır…', class: 'mono' });
+  const card = (title, ...kids) => h('section', { class: 'glass section' }, h('div', { class: 'eyebrow accent', style: { marginBottom: '10px' } }, title), kids);
 
   root.append(
-    topbar({ title: 'Ayarlar', left: backBtn('#/plan') }),
+    pagebar({ back: '#/plan', eyebrow: 'Uygulama', title: 'Ayarlar' }),
 
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', { class: 'card-title' }, 'Hafta'),
-      toggle(st.settings.defaultHali, (on) => (S.setSetting('defaultHali', on), refresh()), 'Yeni haftalar halı sahalı başlasın', 'Her haftayı Hafta ekranından ayrıca değiştirebilirsin')
+    card(
+      'Vurgu rengi',
+      h(
+        'div',
+        { class: 'swatches' },
+        ACCENTS.map((a) =>
+          h(
+            'button',
+            {
+              type: 'button',
+              class: 'swatch' + (a.id === cur ? ' on' : ''),
+              'aria-pressed': a.id === cur ? 'true' : 'false',
+              onclick: () => {
+                S.setSetting('accent', a.id);
+                document.documentElement.dataset.accent = a.id;
+                refresh();
+              },
+            },
+            h('span', { class: 's-c', style: { background: a.color } }),
+            a.name
+          )
+        )
+      )
     ),
 
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', { class: 'card-title' }, 'Yedek (JSON)'),
-      h('p', { class: 'muted small' }, `Tüm veriler bu telefonda, tarayıcı depolamasında (${S.sizeKB()} KB). Ara sıra yedek alıp Dosyalar'a ya da iCloud'a kaydet.`),
+    card('Hafta', toggle(st.settings.defaultHali, (on) => (S.setSetting('defaultHali', on), refresh()), 'Yeni haftalar halı sahalı başlasın', 'Her haftayı Hafta ekranından ayrıca değiştirebilirsin')),
+
+    card(
+      'Yedek',
+      h('p', { class: 'muted small', style: { marginTop: 0 } }, `Tüm veriler bu telefonda (${S.sizeKB()} KB). Ara sıra yedek alıp Dosyalar'a ya da iCloud'a kaydet.`),
       h(
         'div',
         { class: 'stack' },
-        h('button', { type: 'button', class: 'btn primary', onclick: shareBackup }, icon('share'), 'Yedeği dışa aktar'),
-        h('button', { type: 'button', class: 'btn', onclick: copyBackup }, 'Panoya kopyala'),
-        h('button', { type: 'button', class: 'btn', onclick: () => fileInput.click() }, 'Dosyadan içe aktar'),
+        h('button', { type: 'button', class: 'btn primary block', onclick: shareBackup }, icon('share'), 'Yedeği dışa aktar'),
+        h('button', { type: 'button', class: 'btn block', onclick: copyBackup }, 'Panoya kopyala'),
+        h('button', { type: 'button', class: 'btn block', onclick: () => fileInput.click() }, 'Dosyadan içe aktar'),
         fileInput
       ),
       h('details', { class: 'paste' }, h('summary', null, 'Metinden içe aktar'), paste, h('button', { type: 'button', class: 'btn small', onclick: () => paste.value.trim() && doImport(paste.value) }, 'İçe aktar')),
@@ -50,7 +76,8 @@ export function renderSettings(root) {
             'button',
             {
               type: 'button',
-              class: 'link-btn',
+              class: 'link',
+              style: { marginTop: '12px' },
               onclick: () => {
                 if (confirm('Son içe aktarma / silme işleminden önceki veriye dönülsün mü?')) {
                   S.restorePrevious();
@@ -64,22 +91,22 @@ export function renderSettings(root) {
         : null
     ),
 
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', { class: 'card-title' }, 'Veri'),
+    card(
+      'Veri',
       h(
-        'ul',
-        { class: 'plain small' },
-        h('li', null, `İşaretli gün: ${Object.keys(st.days).length}`),
-        h('li', null, `Journal: ${st.journal.length} kayıt`),
-        h('li', null, `Test: ${st.tests.length} · Vücut: ${st.body.length} kayıt`)
+        'div',
+        { class: 'info-list' },
+        info('İşaretli gün', Object.keys(st.days).length),
+        info('Journal', st.journal.length),
+        info('Test kaydı', st.tests.length),
+        info('Kilo / bel kaydı', st.body.length)
       ),
       h(
         'button',
         {
           type: 'button',
-          class: 'btn ghost danger',
+          class: 'btn danger block',
+          style: { marginTop: '14px' },
           onclick: () => {
             if (!confirm('TÜM veriler (tikler, notlar, journal, testler) silinsin mi?')) return;
             if (!confirm('Emin misin? Önce yedek almanı öneririm.')) return;
@@ -93,28 +120,30 @@ export function renderSettings(root) {
       )
     ),
 
-    h(
-      'section',
-      { class: 'card' },
-      h('h2', { class: 'card-title' }, 'Uygulama'),
+    card(
+      'Hakkında',
       h(
-        'ul',
-        { class: 'plain small' },
-        h('li', null, `Uygulama sürümü: ${APP_VERSION}`),
-        h('li', null, `Plan sürümü: ${plan.meta?.version || '—'} (${planSource()})`),
-        h('li', { id: 'persist-info' }, 'Kalıcı depolama: kontrol ediliyor…'),
-        h('li', null, 'Bildirim / hatırlatma yok; onları Duet yapıyor.')
+        'div',
+        { class: 'info-list' },
+        info('Uygulama', APP_VERSION),
+        info('Plan', `${plan.meta?.version || '—'} · ${planSource()}`),
+        h('div', { class: 'info-row', id: 'persist-info' }, h('span', null, 'Kalıcı depolama'), h('b', null, '…')),
+        info('Bildirim', 'Yok · Duet yapıyor')
       ),
-      h('button', { type: 'button', class: 'btn', onclick: updateApp }, 'Planı ve uygulamayı güncelle')
+      h('button', { type: 'button', class: 'btn block', style: { marginTop: '14px' }, onclick: updateApp }, icon('reset'), 'Planı ve uygulamayı güncelle')
     )
   );
 
   if (navigator.storage?.persisted) {
     navigator.storage.persisted().then((p) => {
-      const el = document.getElementById('persist-info');
-      if (el) el.textContent = 'Kalıcı depolama: ' + (p ? 'açık' : 'tarayıcıya bağlı (Ana Ekran uygulaması olarak kullan)');
+      const el = document.querySelector('#persist-info b');
+      if (el) el.textContent = p ? 'Açık' : 'Ana Ekran uygulamasında';
     });
   }
+}
+
+function info(label, val) {
+  return h('div', { class: 'info-row' }, h('span', null, label), h('b', null, String(val)));
 }
 
 function fileName() {
@@ -159,6 +188,7 @@ function doImport(text) {
   if (!confirm('Mevcut verinin yerine bu yedek yüklensin mi? (Mevcut veri geri alınabilir şekilde saklanır.)')) return;
   try {
     S.importJSON(text);
+    document.documentElement.dataset.accent = S.get().settings.accent || 'altin';
     toast('Yedek yüklendi');
     refresh();
   } catch (e) {
